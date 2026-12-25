@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: saved passwords are never backed up or transferred to another device -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="passwords.enc" />
+        <exclude domain="file" path="passwords.enc.tmp" />
+        <exclude domain="file" path="passwords.enc.unreadable" />
+        <exclude domain="sharedpref" path="passwords.xml" />
+        <exclude domain="sharedpref" path="ps4.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="passwords.enc" />
+        <exclude domain="file" path="passwords.enc.tmp" />
+        <exclude domain="file" path="passwords.enc.unreadable" />
+        <exclude domain="sharedpref" path="passwords.xml" />
+        <exclude domain="sharedpref" path="ps4.xml" />
+    </device-transfer>
+</data-extraction-rules>

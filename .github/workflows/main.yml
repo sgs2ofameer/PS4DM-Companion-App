@@ -1,0 +1,177 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, 'claude/**']      # كل تعديل على main يُبنى ويُنشر في Releases تلقائياً
+    paths-ignore:         # تعديل ملفات الشرح فقط لا ينشئ إصداراً
+      - '**.md'
+      - 'LICENSE'
+  release:
+    types: [published]   # إنشاء إصدار من صفحة Releases يرفق ملف APK به تلقائياً
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم الإصدار فقط، مثل 1.3.0 (اتركه فارغاً لرقم تلقائي)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Decide version
+        id: ver
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          # Take only the number from whatever was typed (e.g. "PS4DM Companion v1.3.0" -> 1.3.0)
+          clean() { printf '%s' "$1" | grep -oE '[0-9]+(\.[0-9]+)+' | head -1; }
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            v=$(clean "$GITHUB_REF_NAME"); rel=true
+            [ -n "$v" ] || { echo "::error::Release tag must contain a version number like v1.3.0 (got: $GITHUB_REF_NAME)"; exit 1; }
+          elif [ -n "$INPUT_VERSION" ]; then
+            v=$(clean "$INPUT_VERSION"); rel=true
+            [ -n "$v" ] || { echo "::error::Version must be a number like 1.3.0 (you entered: $INPUT_VERSION)"; exit 1; }
+          else
+            # أول إصدار 1.0 ثم 1.1 و1.2 ...: الرقم الرئيسي من version.txt والفرعي بعد آخر وسم منشور
+            major=$(tr -d ' \n\r' < version.txt 2>/dev/null | cut -d. -f1); major=${major:-1}
+            tags=$(git ls-remote --tags origin) || { echo "::error::Could not read the released versions"; exit 1; }
+            last=$(printf '%s\n' "$tags" | sed -nE "s#.*refs/tags/v${major}\.([0-9]+)\$#\1#p" | sort -n | tail -1)
+            v="$major.$(( ${last:--1} + 1 ))"; rel=true
+          fi
+          # "[no release]" in the commit message: build and test only
+          case "$COMMIT_MSG" in *"[no release]"*) rel=false ;; esac
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then rel=false; fi
+          echo "name=$v" >> "$GITHUB_OUTPUT"
+          echo "release=$rel" >> "$GITHUB_OUTPUT"
+          echo "::notice::Version $v (release: $rel)"
+
+      - name: Load signing key from secrets
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "file=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing key secrets - building a debug APK only, nothing is released"
+          fi
+
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest --no-daemon 2>&1 | tee test.log || {
+            grep -E "FAILED|AssertionError|expected" test.log | head -15 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+
+      - name: Build APK
+        env:
+          KEYSTORE_FILE: ${{ steps.key.outputs.file }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -o pipefail
+          if [ -n "$KEYSTORE_FILE" ]; then task=assembleRelease; out=release/app-release.apk
+          else task=assembleDebug; out=debug/app-debug.apk; fi
+          gradle $task --no-daemon \
+            -PappVersionName="${{ steps.ver.outputs.name }}" \
+            -PappVersionCode="${{ github.run_number }}" 2>&1 | tee build.log || {
+            grep -A3 -E "error:|What went wrong" build.log | grep -vE "^> Task|^--$|^\s*$" | head -10 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
+          cp "app/build/outputs/apk/$out" "PS4DMCompanion-v${{ steps.ver.outputs.name }}.apk"
+          # Checksum lets the app verify downloaded updates
+          sha256sum "PS4DMCompanion-v${{ steps.ver.outputs.name }}.apk" | cut -d' ' -f1 > "PS4DMCompanion-v${{ steps.ver.outputs.name }}.apk.sha256"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS4DMCompanion-v${{ steps.ver.outputs.name }}
+          path: PS4DMCompanion-v*.apk*
+
+      # the commit message is the release note, without its authorship lines
+      - name: Write release notes
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: printf '%s\n' "$COMMIT_MSG" | sed -E '/^(Co-Authored-By|Claude-Session):/d' > "$RUNNER_TEMP/notes.md"
+
+      - name: Publish to Releases
+        if: steps.ver.outputs.release == 'true' && steps.key.outputs.file != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          name: PS4DM Companion v${{ steps.ver.outputs.name }}
+          files: |
+            PS4DMCompanion-v*.apk
+            PS4DMCompanion-v*.apk.sha256
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: true
+          make_latest: true
+
+  # Runs the app on an Android emulator, takes screenshots and checks for crashes.
+  # Screenshots are pushed to the "ci-screenshots" branch so they can be reviewed.
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: PS4DMCompanion-v*
+          merge-multiple: true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/smoke-test.sh
+
+      - name: Publish screenshots
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -q -b ci-screenshots
+          echo "Screenshots from ${GITHUB_SHA} (run ${GITHUB_RUN_NUMBER})" > README.md
+          git add -A
+          git commit -qm "Screenshots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+

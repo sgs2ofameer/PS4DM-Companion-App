@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/settings" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="32dp">
+            <LinearLayout style="@style/LG.SectionHeader">
+                <TextView style="@style/LG.SectionTitle" android:text="@string/set_general" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/LG.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/rowSearch"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_search_engine"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_search_engine" />
+                        <TextView android:id="@+id/tvSearch" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowTheme"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_palette"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_theme" />
+                        <TextView android:id="@+id/tvTheme" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowLanguage"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_translate"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_language" />
+                        <TextView android:id="@+id/tvLanguage" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+              </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout style="@style/LG.SectionHeader">
+                <TextView style="@style/LG.SectionTitle" android:text="@string/set_links" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/LG.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/rowPs4"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_send"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/ps4_title" />
+                        <TextView android:id="@+id/tvPs4" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowPs4Options"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_settings"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/opt_title" />
+                        <TextView android:id="@+id/tvPs4Options" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowAutoSend"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_download"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_auto_send" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/set_auto_send_sub" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swAutoSend"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowClipboard"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_clipboard_link"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_clipboard" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/set_clipboard_sub" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swClipboard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowConfirmed"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/confirmed_only" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/set_confirmed_sub" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swConfirmed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowHistory"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_history"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_save_history" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/set_save_history_sub" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/swHistory"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+              </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout style="@style/LG.SectionHeader">
+                <TextView style="@style/LG.SectionTitle" android:text="@string/set_browser" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/LG.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/rowPasswords"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_key"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/passwords" />
+                        <TextView android:id="@+id/tvPasswords" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowAdblock"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_shield"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/adblock" />
+                        <TextView android:id="@+id/tvAdblock" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowSitePerms"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_camera"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/site_permissions" />
+                        <TextView android:id="@+id/tvSitePerms" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowBackup"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_backup"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/backup" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/backup_sub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowRestore"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_restore"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/restore" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/restore_sub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowClearData"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_cleaning"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_clear_data" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/set_clear_data_sub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowClearHistory"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_delete"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/history_clear" />
+                        <TextView android:id="@+id/tvHistoryCount" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+              </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout style="@style/LG.SectionHeader">
+                <TextView style="@style/LG.SectionTitle" android:text="@string/set_about" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/LG.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/rowAbout"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_info"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/about" />
+                        <TextView style="@style/LG.RowSub" android:text="@string/about_developer_name" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowVersion"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_info"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_version" />
+                        <TextView android:id="@+id/tvVersion" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowWhatsNew"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_star_outline"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/whats_new" />
+                    </LinearLayout>
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider style="@style/LG.Divider" />
+                <LinearLayout
+                    android:id="@+id/rowCrash"
+                    style="@style/LG.Row"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bug"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout style="@style/LG.RowText">
+                        <TextView style="@style/LG.RowTitle" android:text="@string/set_crash" />
+                        <TextView android:id="@+id/tvCrash" style="@style/LG.RowSub" />
+                    </LinearLayout>
+                </LinearLayout>
+              </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

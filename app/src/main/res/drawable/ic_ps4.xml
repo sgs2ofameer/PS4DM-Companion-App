@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- the letters PS4, in plain strokes -->
+    <path
+        android:pathData="M2,17.5V7H5a2.75,2.75 0,0 1,0 5.500H2"
+        android:strokeColor="#FF000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+    <path
+        android:pathData="M14.500,7H11.750a2.500,2.500 0,0 0,0 5h0.500a2.500,2.500 0,0 1,0 5H9.500"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2" />
+    <path
+        android:pathData="M21,17.500V7.500L17,14.500H23.500"
+        android:strokeColor="#FF000000"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+</vector>

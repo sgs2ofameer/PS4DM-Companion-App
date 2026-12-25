@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Long-press the app icon -->
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_paste"
+        android:shortcutId="paste_open"
+        android:shortcutShortLabel="@string/paste_open">
+        <intent
+            android:action="io.github.sgs2ofameer.ps4companion.PASTE_OPEN"
+            android:targetClass="io.github.sgs2ofameer.ps4companion.MainActivity"
+            android:targetPackage="io.github.sgs2ofameer.ps4companion" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_history"
+        android:shortcutId="history"
+        android:shortcutShortLabel="@string/history">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.sgs2ofameer.ps4companion.HistoryActivity"
+            android:targetPackage="io.github.sgs2ofameer.ps4companion" />
+    </shortcut>
+
+    <!-- Direct share: shows "Grab links" in the top row of the share sheet -->
+    <share-target android:targetClass="io.github.sgs2ofameer.ps4companion.MainActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="io.github.sgs2ofameer.ps4companion.category.SHARE_LINK" />
+    </share-target>
+</shortcuts>

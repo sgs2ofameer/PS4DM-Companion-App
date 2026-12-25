@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: saved passwords are never backed up -->
+<full-backup-content>
+    <exclude domain="file" path="passwords.enc" />
+    <exclude domain="file" path="passwords.enc.tmp" />
+    <exclude domain="file" path="passwords.enc.unreadable" />
+    <exclude domain="sharedpref" path="passwords.xml" />
+    <exclude domain="sharedpref" path="ps4.xml" />
+</full-backup-content>

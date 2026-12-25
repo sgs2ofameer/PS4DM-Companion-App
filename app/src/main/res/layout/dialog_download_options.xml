@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp">
+
+        <TextView
+            android:id="@+id/optLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:maxLines="2"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/optStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorPrimary" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <TextView
+                style="@style/LG.OptHeader"
+                android:text="@string/ps4_folder" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/optDir"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textDirection="ltr" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/optBrowse"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/opt_browse" />
+            </LinearLayout>
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/optPlaces"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <TextView
+                style="@style/LG.OptHeader"
+                android:layout_marginBottom="6dp"
+                android:text="@string/opt_connections" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/optConns"
+                app:chipSpacingHorizontal="2dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingVertical="6dp"
+                app:selectionRequired="false"
+                app:singleSelection="true" />
+            <TextView
+                style="@style/LG.OptHeader"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/opt_limit" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/optLimit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingVertical="6dp"
+                app:selectionRequired="false"
+                app:singleSelection="true" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <TextView
+                style="@style/LG.OptHeader"
+                android:text="@string/opt_torbox_title" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optTorbox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/opt_torbox" />
+            <TextView
+                android:id="@+id/optTorboxHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/opt_torbox_hint"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optFallback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/opt_fallback" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/optKeyBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:hint="@string/opt_torbox_key">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/optKey"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/optKeySave"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/opt_key_save" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <TextView
+                style="@style/LG.OptHeader"
+                android:text="@string/opt_when_done" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optExtract"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/ps4_extract" />
+            <LinearLayout
+                android:id="@+id/optExtractMore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/optPasswordBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:hint="@string/ps4_archive_password"
+                app:endIconMode="password_toggle">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/optPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optDelete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/opt_delete_after" />
+            </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/optShaCard"
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/optShaBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:hint="@string/opt_sha">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/optSha"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions" />
+            </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/LG.OptCard">
+            <LinearLayout style="@style/LG.OptBody">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optRemember"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/opt_remember" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/opt_remember_hint"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/optAutoSend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/set_auto_send" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/optConnection"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="@string/ps4_settings"
+            app:icon="@drawable/ic_settings" />
+    </LinearLayout>
+</ScrollView>

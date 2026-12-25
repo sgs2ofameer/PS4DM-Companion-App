@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+
+# مفاتيح التوقيع وكلمات السر - لا ترفع أبداً
+*.jks
+*.keystore
+keystore.properties
+github-secrets.txt
