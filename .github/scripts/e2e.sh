@@ -29,7 +29,7 @@ class H(BaseHTTPRequestHandler):
         s.out(200, json.dumps({"success": True, "data": []}).encode())
     def do_POST(s):
         s.rfile.read(int(s.headers['Content-Length']))
-        time.sleep(8)
+        time.sleep(35)
         s.out(400, json.dumps({"success": False, "error": "UNSUPPORTED_SITE", "detail": "This site is not supported."}).encode())
 ThreadingHTTPServer(('0.0.0.0', 8765), H).serve_forever()
 PY
@@ -76,7 +76,7 @@ shot en-00-whatsnew; if [ "$(has 'What')" = yes ]; then back; fi
 
 # ---- A: a file too big, with the app on screen: a window with the fix
 capture Huge-Game.rar
-tap 'text="View"'; sleep 2
+tap "$(id fabLinks)"; sleep 2
 tap "$(id btnSend)"; sleep 4
 shot en-01-options
 tap 'text="Send to PS4"'; sleep 2
@@ -87,7 +87,7 @@ tap 'text="Close"'; back
 
 # ---- B: a link that fails later, app in the background: a notification
 capture Missing-Game.zip
-tap 'text="View"'; sleep 2
+tap "$(id fabLinks)"; sleep 2
 tap "$(id btnSend)"; sleep 4
 tap 'text="Send to PS4"'; home
 check notif-404 "$(noted 'HTTP 404')" yes
@@ -103,14 +103,14 @@ check change-folder-button "$(has 'text="Change folder"')" yes
 back
 
 # ---- C: TorBox refuses, started from PS4DM's page, followed once the downloads screen is seen
-curl -s --noproxy '*' -u :4321 -d '{"key":"test"}' http://127.0.0.1:8130/api/torbox/key > shots/tbkey.txt
+curl -s --noproxy '*' -u :4321 -d '{"key":"12345678-1234-1234-1234-123456789abc"}' http://127.0.0.1:8130/api/torbox/key > shots/tbkey.txt
 curl -s --noproxy '*' -u :4321 -d '{"link":"http://10.0.2.2:8765/f/Other.zip","dir":"/tmp/h"}' http://127.0.0.1:8130/api/torbox > shots/tbadd.txt
 
 # ---- the same in Arabic
 adb shell cmd locale set-app-locales $PKG --locales ar; sleep 6
 reopen 10
-tap "$(id btnMenu)"; tap 'text="تحميلات PS4"'; sleep 3; home
 curl -s --noproxy '*' -u :4321 -d '{"link":"http://10.0.2.2:8765/f/Third.zip","dir":"/tmp/h"}' http://127.0.0.1:8130/api/torbox >> shots/tbadd.txt
+tap "$(id btnMenu)"; tap 'text="تحميلات PS4"'; sleep 3; home
 check notif-torbox-ar "$(noted 'TorBox')" yes
 shade ar-01-notification
 notes > shots/notes-ar.txt
@@ -119,7 +119,7 @@ tap "$(id btnMenu)"; tap 'text="تحميلات PS4"'; sleep 8
 shot ar-02-downloads
 back
 capture Huge-Arabic.rar
-tap 'text="عرض"'; sleep 2
+tap "$(id fabLinks)"; sleep 2
 tap "$(id btnSend)"; sleep 4
 shot ar-03-options
 tap 'text="إرسال إلى PS4"'
