@@ -70,6 +70,17 @@ Abra **⋮ → Downloads do PS4** ou o ícone de download na lista de links:
 
 O botão **PS4** na barra superior abre a página do próprio PS4DM.
 
+## Alertas e mensagens de erro
+
+Depois de enviar um link, o app continua acompanhando o console, também em segundo plano:
+
+- Uma janela (app na tela) ou uma notificação (app em segundo plano) quando um download, o TorBox, uma extração ou instalação falha, quando um arquivo precisa de senha ou quando o TorBox espera você escolher os arquivos.
+- As mensagens do PS4DM no seu idioma, e o motivo das recusas comuns do TorBox.
+- Soluções quando possível: **Tentar de novo**, **Mudar pasta** ou **Digitar senha**.
+- Durante o acompanhamento fica uma notificação silenciosa com o botão **Parar de acompanhar**. Ela some um minuto depois que o console termina.
+
+Permita as notificações quando o Android pedir. A tela de downloads mostra onde os arquivos estão sendo salvos; toque na linha para mudar.
+
 ## O navegador integrado
 
 - Guias, guias anônimas, site para computador, puxar para recarregar.
@@ -91,6 +102,7 @@ O app procura novas versões nesta página. Toque em **Atualizar** e confirme a 
 | O PS4 não é encontrado | Deixe o PS4DM aberto e confira se os dois estão no mesmo Wi-Fi. Redes de visitantes costumam bloquear. Digite o endereço. |
 | Código errado ou ausente | Digite os 4 dígitos mostrados agora na TV. O PS4DM gera um novo código após várias tentativas erradas. |
 | Um download falhou | O link pode ter expirado. Abra a página do arquivo de novo e envie o link novo. |
+| Sem alertas com o app em segundo plano | Permita as notificações do app. Alguns celulares (Xiaomi, POCO e outros) encerram apps em segundo plano: coloque a bateria do app em **Sem restrições**. |
 
 ## Privacidade
 

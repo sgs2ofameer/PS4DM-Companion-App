@@ -125,7 +125,14 @@ shot ar-03-options
 tap 'text="إرسال إلى PS4"'
 check window-ar "$(waitfor 'تغيير المجلد' 15)" yes
 shot ar-04-window
-tap 'text="تغيير المجلد"'; sleep 4; shot ar-05-resend; back; back
+ids() { curl -s --noproxy '*' -u :4321 http://127.0.0.1:8130/api/state | python3 -I -c 'import json,sys; print(" ".join(str(d["id"]) for d in json.load(sys.stdin)["downloads"] if "Arabic" in d["url"]))'; }
+before=$(ids)
+tap 'text="تغيير المجلد"'; sleep 4; shot ar-05-resend
+tap 'text="إرسال إلى PS4"'; sleep 10
+after=$(ids)
+echo "resend: before=[$before] after=[$after]" >> shots/result.txt
+check resend-replaces-old "$([ -n "$before" ] && [ "$(echo $after | wc -w)" = 1 ] && [ "$after" != "$before" ] && echo yes || echo no)" yes
+shot ar-06-after-resend; back; back
 
 # ---- Portuguese screens
 adb shell cmd locale set-app-locales $PKG --locales pt-BR; sleep 6
