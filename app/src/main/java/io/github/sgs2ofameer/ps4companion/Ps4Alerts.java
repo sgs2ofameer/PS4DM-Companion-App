@@ -8,6 +8,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -19,6 +21,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,6 +50,17 @@ final class Ps4Alerts {
                 local.getString(R.string.channel_errors), NotificationManager.IMPORTANCE_HIGH));
     }
 
+    /** Trouble that could be neither shown nor notified yet. Main thread only. */
+    private static final List<Ps4Watcher.Event> waiting = new ArrayList<>();
+
+    /** A screen of the app came to the front. */
+    static void showWaiting(Activity a) {
+        if (waiting.isEmpty()) return;
+        List<Ps4Watcher.Event> events = new ArrayList<>(waiting);
+        waiting.clear();
+        new Handler(Looper.getMainLooper()).post(() -> show(a, events));
+    }
+
     /** Call on the main thread. */
     static void show(Context c, List<Ps4Watcher.Event> events) {
         Activity front = App.front();
@@ -55,8 +69,11 @@ final class Ps4Alerts {
             if (front != null && windows < MAX_WINDOWS) {
                 window(front, e);
                 windows++;
-            } else {
+            } else if (front == null && NotificationManagerCompat.from(c).areNotificationsEnabled()) {
                 notify(c, e.key, title(c, e), text(c, e));
+            } else if (front == null) {
+                // no permission (perhaps the question is on screen right now): tell on return
+                waiting.add(e);
             }
         }
     }

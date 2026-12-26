@@ -29,6 +29,7 @@ public class App extends Application {
             @Override
             public void onActivityResumed(Activity a) {
                 front = a;
+                Ps4Alerts.showWaiting(a);
             }
 
             @Override

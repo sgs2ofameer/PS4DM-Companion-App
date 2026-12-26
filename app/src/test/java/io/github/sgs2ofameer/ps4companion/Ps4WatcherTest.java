@@ -58,6 +58,12 @@ public class Ps4WatcherTest {
     }
 
     @Test
+    public void nameFromTheLink() {
+        assertEquals("My Game.rar", Ps4Watcher.fileName("http://a.b/x/My%20Game.rar?t=1"));
+        assertEquals("", Ps4Watcher.fileName("http://a.b"));
+    }
+
+    @Test
     public void busy() throws Exception {
         assertTrue(Ps4Watcher.isBusy(state(RUNNING)));
         assertFalse(Ps4Watcher.isBusy(state(FAILED)));

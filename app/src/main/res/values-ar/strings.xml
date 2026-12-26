@@ -427,7 +427,7 @@
     <string name="opt_free">المساحة الفارغة: %s</string>
     <string name="opt_internal">هذا هو القرص الداخلي لجهاز PS4، ويوجد قرص USB متصل أيضًا.</string>
     <string name="opt_drive_missing">هذا القرص غير متصل بجهاز PS4 حاليًا. اختر مجلدًا آخر.</string>
-    <string name="tb_unsupported_site">موقع TorBox لا يدعم هذا الموقع. أوقف خيار TorBox وأرسل الرابط مرة أخرى.</string>
+    <string name="tb_unsupported_site">خدمة TorBox لا تدعم هذا الموقع. أوقف خيار TorBox وأرسل الرابط مرة أخرى.</string>
     <string name="tb_link_offline">يقول TorBox إن الملف غير متاح، ربما حُذف.</string>
     <string name="tb_invalid_link">لا يقبل TorBox هذا الرابط.</string>
     <string name="tb_disabled">أوقف TorBox هذا الموقع مؤقتًا. حاول لاحقًا أو من دون TorBox.</string>

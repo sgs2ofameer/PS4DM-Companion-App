@@ -27,6 +27,11 @@ final class Ps4Errors {
     /** {from, to}, longest "from" first. */
     private final List<String[]> pieces;
 
+    /** A size or speed, which must stay in one left-to-right piece inside Arabic text. */
+    private static final Pattern AMOUNT = Pattern.compile("\\d+(?:[.,]\\d+)?\\s?[KMGT]B(?:/s)?");
+
+    private boolean rightToLeft;
+
     private Ps4Errors(List<String[]> pieces) {
         this.pieces = pieces;
     }
@@ -41,7 +46,18 @@ final class Ps4Errors {
 
     /** language is "ar", "pt" or anything else for English. */
     static Ps4Errors of(String table, Map<String, String> arabic, String language) {
+        return of(table, arabic, "", language);
+    }
+
+    /** extra: lines of "English<TAB>Arabic<TAB>Portuguese" for messages PS4DM's table lacks. */
+    static Ps4Errors of(String table, Map<String, String> arabic, String extra, String language) {
         List<String[]> out = new ArrayList<>();
+        for (String line : extra.split("\n")) {
+            String[] row = line.replace("\r", "").split("\t");
+            if (row.length == 3 && ("ar".equals(language) || "pt".equals(language))) {
+                add(out, row[0], row["ar".equals(language) ? 1 : 2]);
+            }
+        }
         try {
             JSONArray rows = new JSONArray(table);
             for (int i = 0; i < rows.length(); i++) {
@@ -61,7 +77,9 @@ final class Ps4Errors {
             return none();
         }
         Collections.sort(out, (a, b) -> b[0].length() - a[0].length());
-        return new Ps4Errors(out);
+        Ps4Errors errors = new Ps4Errors(out);
+        errors.rightToLeft = "ar".equals(language);
+        return errors;
     }
 
     private static void add(List<String[]> out, String from, String to) {
@@ -80,7 +98,7 @@ final class Ps4Errors {
             }
         }
         for (int i = done.size() - 1; i >= 0; i--) text = text.replace("\u0001" + i + "\u0002", done.get(i));
-        return text;
+        return rightToLeft ? AMOUNT.matcher(text).replaceAll("\u2066$0\u2069") : text;
     }
 
     /** "UNSUPPORTED_SITE" from "TorBox: ... (UNSUPPORTED_SITE)", else null. */

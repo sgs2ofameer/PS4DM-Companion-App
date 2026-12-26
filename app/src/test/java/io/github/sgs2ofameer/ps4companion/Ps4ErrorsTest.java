@@ -38,6 +38,16 @@ public class Ps4ErrorsTest {
     }
 
     @Test
+    public void messagesTheConsoleTableLacks() throws Exception {
+        String extra = new String(Files.readAllBytes(new File("src/main/assets/errors_extra.tsv").toPath()),
+                StandardCharsets.UTF_8);
+        Ps4Errors ar = Ps4Errors.of(TABLE, arabic(), extra, "ar");
+        String said = ar.translate("host answered HTTP 404");
+        assertTrue(said, !said.contains("answered"));
+        assertTrue(ar.translate("not enough space: needs 41GB, 35GB free").contains("\u206641GB\u2069"));
+    }
+
+    @Test
     public void unknownMessagesAndBadTables() throws Exception {
         assertEquals("something new", Ps4Errors.of(TABLE, arabic(), "ar").translate("something new"));
         assertTrue(Ps4Errors.of("nonsense", arabic(), "ar").isEmpty());

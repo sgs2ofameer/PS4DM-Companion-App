@@ -63,7 +63,8 @@ final class ErrorText {
             if (arabic == null) arabic = Ps4Errors.parseArabic(read(local.getAssets().open("errors_ar.tsv")));
             File file = new File(local.getFilesDir(), TABLE_FILE);
             if (!file.isFile()) return Ps4Errors.none();
-            errors = Ps4Errors.of(read(new FileInputStream(file)), arabic, language);
+            errors = Ps4Errors.of(read(new FileInputStream(file)), arabic,
+                    read(local.getAssets().open("errors_extra.tsv")), language);
             errorsLanguage = language;
             return errors;
         } catch (IOException e) {

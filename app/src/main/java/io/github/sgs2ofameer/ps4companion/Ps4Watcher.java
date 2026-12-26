@@ -81,6 +81,7 @@ final class Ps4Watcher {
             e.id = d.optInt("id");
             e.url = d.optString("url");
             e.name = d.optString("name");
+            if (e.name.isEmpty()) e.name = fileName(e.url);
             if (e.name.isEmpty()) e.name = d.optString("host");
             e.error = d.optString("error");
             e.passError = d.optInt("pass_error");
@@ -127,6 +128,21 @@ final class Ps4Watcher {
             out.add(e);
         }
         return out;
+    }
+
+    /** The last part of a link's path, or "". */
+    static String fileName(String url) {
+        int end = url.indexOf('?');
+        String path = end < 0 ? url : url.substring(0, end);
+        int scheme = path.indexOf("://");
+        int slash = path.lastIndexOf('/');
+        if (scheme >= 0 && slash <= scheme + 2) return "";
+        String last = path.substring(slash + 1);
+        try {
+            return java.net.URLDecoder.decode(last.replace("+", "%2B"), "UTF-8");
+        } catch (java.io.UnsupportedEncodingException | IllegalArgumentException e) {
+            return last;
+        }
     }
 
     /** Whether the console is still working on something that may yet fail. */
