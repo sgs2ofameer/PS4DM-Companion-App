@@ -1,15 +1,21 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "en": [
-    "Send captured links straight to PS4 Download Manager on your PS4.",
-    "Send all parts of an archive at once, with optional extract and install."
+    "Alerts when something fails on the PS4, even with the app in the background.",
+    "Error messages from PS4DM and TorBox in your language, with fixes such as retry or change folder.",
+    "A clearer save folder with free space, and a USB drive is preferred on first use.",
+    "Extraction and installation problems now show on the downloads screen."
   ],
   "pt": [
-    "Envie os links capturados direto ao PS4 Download Manager no seu PS4.",
-    "Envie todas as partes de um arquivo de uma vez, com a opção de extrair e instalar."
+    "Alertas quando algo falha no PS4, mesmo com o app em segundo plano.",
+    "Mensagens de erro do PS4DM e do TorBox no seu idioma, com soluções como tentar de novo ou mudar de pasta.",
+    "Pasta de destino mais clara, com espaço livre; um disco USB tem preferência no primeiro uso.",
+    "Problemas de extração e instalação agora aparecem na tela de downloads."
   ],
   "ar": [
-    "أرسل الروابط المستخلصة مباشرة إلى PS4 Download Manager على جهاز PS4.",
-    "أرسل كل أجزاء الملف دفعة واحدة، مع خيار الاستخراج والتثبيت."
+    "تنبيه عند حدوث خطأ على PS4، حتى والتطبيق في الخلفية.",
+    "رسائل أخطاء PS4DM وTorBox بلغتك، مع حلول مثل إعادة المحاولة أو تغيير المجلد.",
+    "مجلد حفظ أوضح مع المساحة الفارغة، مع تفضيل قرص USB عند أول استخدام.",
+    "مشاكل فك الضغط والتثبيت تظهر الآن في شاشة التحميلات."
   ]
 }

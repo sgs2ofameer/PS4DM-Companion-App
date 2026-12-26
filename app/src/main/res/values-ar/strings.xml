@@ -327,7 +327,6 @@
     <string name="ps4_err_not_ps4dm">هذا العنوان لا يستجيب مثل PS4DM. تأكد من العنوان والمنفذ.</string>
     <string name="ps4_address">العنوان الظاهر على التلفاز</string>
     <string name="ps4_code">رمز التلفاز (4 أرقام)</string>
-    <string name="ps4_folder">مجلد الحفظ على PS4</string>
     <string name="ps4_test">اختبار الاتصال</string>
     <string name="ps4_testing">جارٍ الاختبار…</string>
     <string name="ps4_connected">تم الاتصال بـ PS4DM %s</string>
@@ -342,7 +341,6 @@
     <string name="ps4_search_found">وُجد: %s. اكتب الآن رمز التلفاز.</string>
     <string name="ps4_search_choose">اختر جهاز PS4</string>
     <string name="opt_title">خيارات التحميل</string>
-    <string name="opt_browse">تصفّح</string>
     <string name="opt_connections">عدد الاتصالات</string>
     <string name="opt_limit">حد السرعة (لكل التحميلات)</string>
     <string name="opt_no_limit">بلا حد</string>
@@ -403,4 +401,43 @@
     <string name="dl_tb_choose_hint">افتح صفحة PS4DM لاختيار الملفات المراد تحميلها.</string>
     <string name="dl_tb_failed">فشل TorBox</string>
     <string name="dl_tb_remove">إزالة</string>
+
+    <!-- 1.1: errors, following in the background, save folder -->
+    <string name="channel_watch">متابعة PS4</string>
+    <string name="channel_errors">مشاكل التحميل</string>
+    <string name="watch_title">متابعة تحميلات PS4</string>
+    <string name="watch_count">تحميلات جارية: %d</string>
+    <string name="watch_stop">إيقاف المتابعة</string>
+    <string name="watch_stopped">توقفت متابعة PS4</string>
+    <string name="watch_lost">لم يرد PS4 منذ 15 دقيقة. تأكد من أنه يعمل ومتصل بالشبكة نفسها.</string>
+    <string name="alert_download">فشل التحميل</string>
+    <string name="alert_extract">فشل فك الضغط</string>
+    <string name="alert_password">ملف مضغوط يحتاج كلمة المرور</string>
+    <string name="alert_password_text">أدخل كلمة المرور لفك ضغطه، ثم تُثبَّت حزمه.</string>
+    <string name="alert_install">فشل التثبيت</string>
+    <string name="install_already">رفضه PS4، والأرجح أنه مثبّت مسبقًا. إن كان تحديثًا أو DLC فتأكد من أن اللعبة مثبّتة.</string>
+    <string name="install_mismatch">رفضه PS4 لأنه لا يطابق اللعبة المثبّتة. يجب أن يكون رمز CUSA نفسه، وأن تكون اللعبة وتحديثها من المصدر نفسه. (0x80f00612)</string>
+    <string name="install_dlc_missing">لم يُثبَّت الـ DLC. ثبّت اللعبة أولًا ثم أعد تثبيت الـ DLC.</string>
+    <string name="install_failed">تعذّر على PS4 تثبيته (%s).</string>
+    <string name="fix_folder">تغيير المجلد</string>
+    <string name="saving_to">يُحفظ في %s</string>
+    <string name="saving_to_change">مجلد الحفظ: %s  ▸ تغيير</string>
+    <string name="opt_saving_header">الحفظ في (على PS4)</string>
+    <string name="opt_change">تغيير</string>
+    <string name="opt_free">المساحة الفارغة: %s</string>
+    <string name="opt_internal">هذا هو القرص الداخلي لجهاز PS4، ويوجد قرص USB متصل أيضًا.</string>
+    <string name="opt_drive_missing">هذا القرص غير متصل بجهاز PS4 حاليًا. اختر مجلدًا آخر.</string>
+    <string name="tb_unsupported_site">خدمة TorBox لا تدعم هذا الموقع. أوقف خيار TorBox وأرسل الرابط مرة أخرى.</string>
+    <string name="tb_link_offline">يقول TorBox إن الملف غير متاح، ربما حُذف.</string>
+    <string name="tb_invalid_link">لا يقبل TorBox هذا الرابط.</string>
+    <string name="tb_disabled">أوقف TorBox هذا الموقع مؤقتًا. حاول لاحقًا أو من دون TorBox.</string>
+    <string name="tb_too_large">الملف أكبر مما تسمح به خطة TorBox الخاصة بك.</string>
+    <string name="tb_active_limit">وصلت إلى حد التحميلات المتزامنة في خطة TorBox.</string>
+    <string name="tb_monthly_limit">استُهلكت حصتك الشهرية في TorBox.</string>
+    <string name="tb_cooldown">حسابك في TorBox في فترة انتظار. حاول لاحقًا.</string>
+    <string name="tb_plan">خطة TorBox الخاصة بك لا تشمل هذه الميزة.</string>
+    <string name="tb_bad_key">لم يقبل TorBox مفتاح API. تحقق من المفتاح.</string>
+    <string name="tb_bad_file">تعذّر على TorBox قراءة هذا الملف.</string>
+    <string name="tb_duplicate">هذا موجود مسبقًا في حسابك على TorBox.</string>
+    <string name="tb_server">مشكلة من جهة TorBox. حاول لاحقًا.</string>
 </resources>

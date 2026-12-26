@@ -1,0 +1,18 @@
+ answered HTTP 	 ردّ برمز الخطأ HTTP 	 respondeu HTTP 
+the server ignored the range (HTTP 	تجاهل الخادم طلب جزء من الملف (HTTP 	o servidor ignorou o trecho pedido (HTTP 
+the connection 	الاتصال 	a conexão 
+failed while reading	انقطع أثناء القراءة	falhou durante a leitura
+was closed early	أُغلق قبل اكتماله	foi fechada antes do fim
+: bad answer (	: رد غير صالح (	: resposta inválida (
+bad answer	رد غير صالح	resposta inválida
+: send failed	: فشل الإرسال	: falha no envio
+send() failed after 	فشل الإرسال بعد 	o envio falhou após 
+socket() failed: 	تعذّر فتح الاتصال: 	não foi possível abrir a conexão: 
+only http:// and https:// links work	تعمل روابط http:// و https:// فقط	só funcionam links http:// e https://
+not built into this binary	هذه الميزة غير متوفرة في هذه النسخة	recurso ausente nesta versão
+the page asks for a captcha: use "Open the page here"	الصفحة تطلب اختبار captcha: استخدم «Open the page here»	a página pede um captcha: use «Open the page here»
+1fichier asks to wait 	يطلب 1fichier الانتظار 	o 1fichier pede para esperar 
+ minute(s) between free downloads	 دقيقة بين التحميلات المجانية	 minuto(s) entre downloads grátis
+ (MEGA error 	 (خطأ MEGA 	 (erro MEGA 
+.extracting is left from before: delete it first	.extracting باقٍ من محاولة سابقة: احذفه أولًا	.extracting ficou de antes: apague primeiro
+this 7z uses a feature that is not supported (BCJ2 or similar)	ملف 7z هذا يستخدم ميزة غير مدعومة (BCJ2 أو ما شابه)	este 7z usa um recurso não suportado (BCJ2 ou semelhante)

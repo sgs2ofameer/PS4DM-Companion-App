@@ -53,6 +53,22 @@ final class Ps4Client {
         /** Lets TorBox fetch the link; cookies and headers are not used then. */
         boolean torbox;
         String sha256;
+
+        Job copy() {
+            Job j = new Job();
+            j.url = url;
+            j.dir = dir;
+            j.referer = referer;
+            j.agent = agent;
+            j.cookie = cookie;
+            j.archivePassword = archivePassword;
+            j.extractAndInstall = extractAndInstall;
+            j.deleteArchive = deleteArchive;
+            j.connections = connections;
+            j.torbox = torbox;
+            j.sha256 = sha256;
+            return j;
+        }
     }
 
     private static final Pattern ADDRESS = Pattern.compile(
@@ -217,6 +233,49 @@ final class Ps4Client {
     /** PS4DM's state: its settings (connections, speed limit, TorBox, favorite folders) and downloads. */
     String state() throws Ps4Exception {
         return call("/api/state", null);
+    }
+
+    /** The table PS4DM's page translates messages with: rows of [English, Portuguese, Turkish]. */
+    String errorTable() throws Ps4Exception {
+        return call("/api/errtr", null);
+    }
+
+    /** Past extractions, newest first: {"extractions":[...]}. */
+    String extractions() throws Ps4Exception {
+        return call("/api/extractions", null);
+    }
+
+    void removeExtraction(int id) throws Ps4Exception {
+        delete("/api/extractions/" + id);
+    }
+
+    /** Takes the last install's result off PS4DM's screen. */
+    void clearInstall() throws Ps4Exception {
+        post("/api/fs/install-clear", "{}");
+    }
+
+    /** Extracts an archive into a folder of its own next to it; its packages then install. */
+    void extract(String archive, String password) throws Ps4Exception {
+        int slash = archive.lastIndexOf('/');
+        StringBuilder b = new StringBuilder("{");
+        field(b, "path", archive);
+        field(b, "to", slash > 0 ? archive.substring(0, slash) : "/");
+        raw(b, "subfolder", "true");
+        raw(b, "delete", "false");
+        field(b, "password", password);
+        post("/api/fs/extract", b.append('}').toString());
+    }
+
+    /** The free bytes of each drive, by path. */
+    java.util.Map<String, Long> freeSpace() throws Ps4Exception {
+        return freeSpace(call("/api/fs/roots", null));
+    }
+
+    static java.util.Map<String, Long> freeSpace(String json) {
+        java.util.Map<String, Long> out = new java.util.LinkedHashMap<>();
+        Matcher m = Pattern.compile("\\{\"path\":\"(/(?:[^\"\\\\]|\\\\.)*)\",\"free\":(\\d+)").matcher(json);
+        while (m.find()) out.put(unescape(m.group(1)), Long.parseLong(m.group(2)));
+        return out;
     }
 
     /** The folders and files inside a folder of the console. */

@@ -1,11 +1,15 @@
 package io.github.sgs2ofameer.ps4companion;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.text.format.Formatter;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -29,9 +33,11 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -48,6 +54,10 @@ final class Ps4Ui {
     /** One thread, so links reach the console in the order they were sent. */
     private static final ExecutorService NET = Executors.newSingleThreadExecutor();
     private static final Handler UI = new Handler(Looper.getMainLooper());
+    private static final int ASK_NOTIFICATIONS = 4071;
+
+    /** What was sent since the app started, to send it again elsewhere with the page's cookies. */
+    private static final Map<String, Ps4Client.Job> SENT = new HashMap<>();
 
     private Ps4Ui() {
     }
@@ -103,10 +113,60 @@ final class Ps4Ui {
                 : c.getString(R.string.opt_summary_ask);
     }
 
+    interface Command {
+        void run(Ps4Client client) throws Ps4Client.Ps4Exception;
+    }
+
+    interface Done {
+        void done(Ps4Client.Ps4Exception failure);
+    }
+
+    /** One command to the console off the main thread; the answer comes back on it. */
+    static void run(Context c, Command command, Done then) {
+        Ps4Client client = client(c);
+        NET.execute(() -> {
+            Ps4Client.Ps4Exception failure = null;
+            try {
+                command.run(client);
+            } catch (Ps4Client.Ps4Exception e) {
+                failure = e;
+            }
+            Ps4Client.Ps4Exception error = failure;
+            UI.post(() -> then.done(error));
+        });
+    }
+
+    /**
+     * Sends a failed download again, asking for the folder first. The failed one is taken off the
+     * console only after the new one has arrived.
+     */
+    static void resend(Activity a, String url, int failed) {
+        Ps4Client.Job before = SENT.get(url);
+        Ps4Client.Job job = before == null ? new Ps4Client.Job() : before.copy();
+        job.url = url;
+        Context app = a.getApplicationContext();
+        Batch batch = new Batch(Collections.singletonList(job), new Listener() {
+            @Override
+            public void sent(int index) {
+                Ps4Ui.run(app, client -> client.remove(failed), error -> {
+                });
+            }
+
+            @Override
+            public void message(String text) {
+                Toast.makeText(app, text, Toast.LENGTH_SHORT).show();
+            }
+        });
+        // the console already has the file's direct link, so it does not go through TorBox again
+        batch.direct = true;
+        if (open == null || !open.dialog.isShowing()) new Options(a, batch).show();
+    }
+
     /** Links waiting for one send, with whoever wants to hear about them. */
     private static final class Batch {
         final List<Ps4Client.Job> jobs;
         final Listener listener;
+        boolean direct;
 
         Batch(List<Ps4Client.Job> jobs, Listener listener) {
             this.jobs = jobs;
@@ -170,16 +230,35 @@ final class Ps4Ui {
         List<Ps4Client.Job> jobs = batch.jobs;
         Listener l = batch.listener;
         l.message(a.getString(R.string.ps4_sending));
+        Context app = a.getApplicationContext();
+        askToNotify(a);
+        Ps4WatchService.start(app);
         NET.execute(() -> {
             int done = 0;
             Ps4Client.Ps4Exception failure = null;
-            try {
+            ErrorText.refresh(app, client);
+            // note what had failed before, so only what fails from now on is reported
+            if (!Ps4WatchService.WATCHER.isPrimed()) {
+                try {
+                    JSONObject state = new JSONObject(client.state());
+                    JSONArray extractions = new JSONObject(client.extractions()).optJSONArray("extractions");
+                    Ps4WatchService.WATCHER.read(state, extractions);
+                } catch (JSONException ignored) {
+                    // the watcher's first reading will serve
+                } catch (Ps4Client.Ps4Exception e) {
+                    if (e.problem == Ps4Client.Problem.WRONG_CODE) failure = e;
+                }
+            }
+            if (failure == null) try {
                 if (before != null) before.run(client);
                 for (Ps4Client.Job job : jobs) {
                     // stop at the first failure: repeating a wrong code makes the console change it
                     client.send(job);
                     int index = done++;
-                    UI.post(() -> l.sent(index));
+                    UI.post(() -> {
+                        SENT.put(job.url, job.copy());
+                        l.sent(index);
+                    });
                 }
             } catch (Ps4Client.Ps4Exception e) {
                 failure = e;
@@ -189,7 +268,8 @@ final class Ps4Ui {
             UI.post(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
                 if (error == null) {
-                    l.message(count == 1 ? a.getString(R.string.ps4_sent) : a.getString(R.string.ps4_sent_n, count));
+                    String said = count == 1 ? a.getString(R.string.ps4_sent) : a.getString(R.string.ps4_sent_n, count);
+                    l.message(said + "\n" + a.getString(R.string.saving_to, "\u2066" + jobs.get(0).dir + "\u2069"));
                     return;
                 }
                 String why = describe(a, error);
@@ -203,6 +283,19 @@ final class Ps4Ui {
                         .show();
             });
         });
+    }
+
+    /** Android 13 and later show nothing before the user allows it. */
+    private static void askToNotify(Activity a) {
+        if (Build.VERSION.SDK_INT >= 33
+                && a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFICATIONS);
+        }
+    }
+
+    /** The folder downloads go to. */
+    static String folder(Context c) {
+        return prefs(c).getString("dir", "/data");
     }
 
     // ------------------------------------------------------------------ Download options
@@ -223,6 +316,7 @@ final class Ps4Ui {
 
         private String dir;
         private final List<String> drives = new ArrayList<>();
+        private final Map<String, Long> free = new HashMap<>();
         private boolean loaded;
         private long loadedLimit;
         private boolean loadedFallback;
@@ -319,10 +413,13 @@ final class Ps4Ui {
             new Thread(() -> {
                 JSONObject settings = null;
                 List<String> found = null;
+                Map<String, Long> space = null;
                 String problem = null;
                 try {
                     String state = client.state();
+                    ErrorText.refresh(activity, client);
                     found = client.drives();
+                    space = client.freeSpace();
                     settings = new JSONObject(state).getJSONObject("settings");
                 } catch (Ps4Client.Ps4Exception e) {
                     problem = describe(activity, e);
@@ -331,6 +428,7 @@ final class Ps4Ui {
                 }
                 JSONObject s = settings;
                 List<String> d = found;
+                Map<String, Long> f = space;
                 String why = problem;
                 UI.post(() -> {
                     if (dialog == null || !dialog.isShowing()) return;
@@ -339,6 +437,8 @@ final class Ps4Ui {
                         return;
                     }
                     status.setVisibility(View.GONE);
+                    free.clear();
+                    free.putAll(f);
                     fill(s, d);
                 });
             }).start();
@@ -348,6 +448,15 @@ final class Ps4Ui {
             loaded = true;
             drives.clear();
             drives.addAll(found);
+            // before any choice was made, a USB drive is a better place than the small internal one
+            if (!p.contains("dir")) {
+                for (String drive : found) {
+                    if (drive.startsWith("/mnt/usb") || drive.startsWith("/mnt/ext")) {
+                        dir = drive;
+                        break;
+                    }
+                }
+            }
             LinkedHashSet<String> places = new LinkedHashSet<>(found);
             JSONArray favorites = s.optJSONArray("favorites");
             for (int i = 0; favorites != null && i < favorites.length(); i++) places.add(favorites.optString(i));
@@ -355,7 +464,9 @@ final class Ps4Ui {
             group.removeAllViews();
             for (String place : places) {
                 Chip chip = new Chip(activity);
-                chip.setText(place);
+                Long room = free.get(place);
+                chip.setText(room == null || room <= 0 ? place
+                        : place + "  •  " + Formatter.formatShortFileSize(activity, room));
                 chip.setTextDirection(View.TEXT_DIRECTION_LTR);
                 chip.setOnClickListener(v -> {
                     dir = place;
@@ -363,6 +474,7 @@ final class Ps4Ui {
                 });
                 group.addView(chip);
             }
+            showDir();
 
             int conns = selected(R.id.optConns);
             if (conns <= 0) conns = s.optInt("conns", 32);
@@ -384,6 +496,25 @@ final class Ps4Ui {
 
         private void showDir() {
             ((TextView) find(R.id.optDir)).setText(dir);
+            // the drive the folder is on: the longest drive path it starts with
+            String drive = null;
+            for (String d : drives) {
+                if ((dir.equals(d) || dir.startsWith(d + "/")) && (drive == null || d.length() > drive.length())) drive = d;
+            }
+            Long room = drive == null ? null : free.get(drive);
+            StringBuilder about = new StringBuilder();
+            if (room != null && room > 0) {
+                about.append(activity.getString(R.string.opt_free, Formatter.formatShortFileSize(activity, room)));
+            }
+            if ("/data".equals(drive) && drives.size() > 1) {
+                if (about.length() > 0) about.append('\n');
+                about.append(activity.getString(R.string.opt_internal));
+            } else if (drive == null && loaded) {
+                about.append(activity.getString(R.string.opt_drive_missing));
+            }
+            TextView note = find(R.id.optFree);
+            note.setText(about);
+            note.setVisibility(about.length() == 0 ? View.GONE : View.VISIBLE);
         }
 
         private Chip choice(ChipGroup group, String label, Object value, boolean checked) {
@@ -518,6 +649,7 @@ final class Ps4Ui {
             boolean first = true;
             for (Batch batch : batches) {
                 applySaved(p, batch.jobs);
+                if (batch.direct) batch.jobs.get(0).torbox = false;
                 if (!sha.isEmpty()) batch.jobs.get(0).sha256 = sha;
                 deliver(activity, batch, first ? before : null);
                 first = false;
@@ -673,7 +805,8 @@ final class Ps4Ui {
             case WRONG_CODE:
                 return c.getString(R.string.ps4_err_code);
             case REFUSED:
-                return c.getString(R.string.ps4_err_refused, String.valueOf(e.getMessage()));
+                return c.getString(R.string.ps4_err_refused,
+                        e.getMessage() == null ? "" : ErrorText.of(c, e.getMessage()));
             default:
                 return c.getString(R.string.ps4_err_not_ps4dm);
         }

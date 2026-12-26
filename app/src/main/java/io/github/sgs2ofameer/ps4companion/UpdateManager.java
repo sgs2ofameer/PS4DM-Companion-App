@@ -225,10 +225,10 @@ class UpdateManager {
                 }
                 if (done == 0 || (total > 0 && done != total)) throw new Exception("incomplete");
                 // Verify the file against the checksum published with the release
-                if (r.shaUrl != null) {
-                    String expected = fetchText(r.shaUrl).trim().split("\\s+")[0].toLowerCase(Locale.ROOT);
-                    if (!expected.isEmpty() && !expected.equals(sha256(out))) throw new Exception("checksum mismatch");
-                }
+                // no checksum, no install
+                if (r.shaUrl == null) throw new Exception("no checksum");
+                String expected = fetchText(r.shaUrl).trim().split("\\s+")[0].toLowerCase(Locale.ROOT);
+                if (!expected.equals(sha256(out))) throw new Exception("checksum mismatch");
                 final File apk = out;
                 act.runOnUiThread(() -> {
                     dismissProgress();

@@ -70,6 +70,17 @@ Open **⋮ → PS4 downloads**, or the download icon in the Links list:
 
 The **PS4** button in the top bar opens PS4DM's own page.
 
+## Alerts and error messages
+
+After you send a link, the app keeps following the console, also in the background:
+
+- A window (app on screen) or a notification (app in the background) when a download, TorBox, extraction or installation fails, when an archive needs its password, or when TorBox waits for you to choose files.
+- PS4DM's messages in your language, and the reason for common TorBox refusals.
+- Fixes where they apply: **Retry**, **Change folder**, or **Enter password**.
+- While following, a quiet notification stays up, with a **Stop following** button. It goes away a minute after the console has nothing left to do.
+
+Allow notifications when Android asks. The downloads screen shows where files are being saved; tap that line to change it.
+
 ## The built-in browser
 
 - Tabs, incognito tabs, desktop site, pull down to reload.
@@ -91,6 +102,7 @@ The app checks this page for new versions. Tap **Update**, then confirm the inst
 | The PS4 is not found | Keep PS4DM open on the console and check both devices are on the same Wi-Fi. Guest networks often block this. Type the address by hand. |
 | Wrong or missing code | Type the 4 digits now shown on the TV. PS4DM makes a new code after several wrong tries. |
 | A download failed | The link may have expired. Open the file page again and send the new link. |
+| No alerts while the app is in the background | Allow the app's notifications. Some phones (Xiaomi, POCO and others) stop background apps: set the app's battery setting to **No restrictions**. |
 
 ## Privacy
 
