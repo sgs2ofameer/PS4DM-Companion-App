@@ -327,7 +327,6 @@
     <string name="ps4_err_not_ps4dm">That address did not answer like PS4DM. Check the address and the port.</string>
     <string name="ps4_address">Address shown on the TV</string>
     <string name="ps4_code">TV code (4 digits)</string>
-    <string name="ps4_folder">Save to folder on PS4</string>
     <string name="ps4_test">Test connection</string>
     <string name="ps4_testing">Testing…</string>
     <string name="ps4_connected">Connected to PS4DM %s</string>
@@ -342,7 +341,6 @@
     <string name="ps4_search_found">Found: %s. Now type the TV code.</string>
     <string name="ps4_search_choose">Choose your PS4</string>
     <string name="opt_title">Download options</string>
-    <string name="opt_browse">Browse</string>
     <string name="opt_connections">Connections</string>
     <string name="opt_limit">Speed limit (all downloads)</string>
     <string name="opt_no_limit">No limit</string>
@@ -403,4 +401,43 @@
     <string name="dl_tb_choose_hint">Open the PS4DM page to choose which files to download.</string>
     <string name="dl_tb_failed">TorBox failed</string>
     <string name="dl_tb_remove">Remove</string>
+
+    <!-- 1.1: errors, following in the background, save folder -->
+    <string name="channel_watch">Following the PS4</string>
+    <string name="channel_errors">Download problems</string>
+    <string name="watch_title">Following the PS4’s downloads</string>
+    <string name="watch_count">Downloads in progress: %d</string>
+    <string name="watch_stop">Stop following</string>
+    <string name="watch_stopped">Stopped following the PS4</string>
+    <string name="watch_lost">The PS4 has not answered for 15 minutes. Check that it is on and on the same network.</string>
+    <string name="alert_download">Download failed</string>
+    <string name="alert_extract">Extraction failed</string>
+    <string name="alert_password">An archive needs its password</string>
+    <string name="alert_password_text">Enter the password to extract it; its packages then install.</string>
+    <string name="alert_install">Installation failed</string>
+    <string name="install_already">The PS4 refused it, most likely because it is already installed. If it is an update or a DLC, check that the game is installed.</string>
+    <string name="install_mismatch">The PS4 refused it because it does not match the installed game. The CUSA code must be the same, and the game and its update should come from the same source. (0x80f00612)</string>
+    <string name="install_dlc_missing">The DLC did not go in. Install the game first, then the DLC again.</string>
+    <string name="install_failed">The PS4 could not install it (%s).</string>
+    <string name="fix_folder">Change folder</string>
+    <string name="saving_to">Saving to %s</string>
+    <string name="saving_to_change">Saving to: %s  ▸ change</string>
+    <string name="opt_saving_header">Saving to (on the PS4)</string>
+    <string name="opt_change">Change</string>
+    <string name="opt_free">%s free</string>
+    <string name="opt_internal">This is the PS4’s internal drive; a USB drive is also connected.</string>
+    <string name="opt_drive_missing">This drive is not connected to the PS4 now. Choose another folder.</string>
+    <string name="tb_unsupported_site">TorBox does not support this site. Turn TorBox off and send the link again.</string>
+    <string name="tb_link_offline">TorBox says the file is offline: it may have been removed.</string>
+    <string name="tb_invalid_link">TorBox does not accept this link.</string>
+    <string name="tb_disabled">TorBox has switched this site off for now. Try later or without TorBox.</string>
+    <string name="tb_too_large">The file is larger than your TorBox plan allows.</string>
+    <string name="tb_active_limit">Your TorBox plan’s limit of downloads at once is reached.</string>
+    <string name="tb_monthly_limit">Your TorBox monthly allowance is used up.</string>
+    <string name="tb_cooldown">Your TorBox account is in a waiting period. Try later.</string>
+    <string name="tb_plan">Your TorBox plan does not include this.</string>
+    <string name="tb_bad_key">TorBox did not accept the API key. Check the key.</string>
+    <string name="tb_bad_file">TorBox could not read this file.</string>
+    <string name="tb_duplicate">This is already in your TorBox account.</string>
+    <string name="tb_server">A problem on TorBox’s side. Try again later.</string>
 </resources>

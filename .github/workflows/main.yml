@@ -148,6 +148,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Build PS4DM server
+        run: |
+          git clone -q https://github.com/kelvinries/PS4-Download-Manager.git psdm
+          cd psdm && git checkout -q 414c854 && make -s build/host/ps4dm_host
+
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -159,7 +164,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/smoke-test.sh
+          script: bash .github/scripts/e2e.sh
 
       - name: Publish screenshots
         if: always()

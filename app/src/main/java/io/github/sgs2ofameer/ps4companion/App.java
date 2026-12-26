@@ -1,7 +1,9 @@
 package io.github.sgs2ofameer.ps4companion;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
+import android.os.Bundle;
 
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
@@ -13,9 +15,47 @@ public class App extends Application {
 
     static final String SHARE_CATEGORY = "io.github.sgs2ofameer.ps4companion.category.SHARE_LINK";
 
+    private static Activity front;
+
+    /** The screen the user is looking at, or null when the app is out of sight. */
+    static Activity front() {
+        return front == null || front.isFinishing() || front.isDestroyed() ? null : front;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityResumed(Activity a) {
+                front = a;
+            }
+
+            @Override
+            public void onActivityPaused(Activity a) {
+                if (front == a) front = null;
+            }
+
+            @Override
+            public void onActivityCreated(Activity a, Bundle saved) {
+            }
+
+            @Override
+            public void onActivityStarted(Activity a) {
+            }
+
+            @Override
+            public void onActivityStopped(Activity a) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(Activity a, Bundle out) {
+            }
+
+            @Override
+            public void onActivityDestroyed(Activity a) {
+            }
+        });
         CrashLog.install(this);
         new AppSettings(this).applyTheme();
         publishShareShortcut();

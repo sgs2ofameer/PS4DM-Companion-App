@@ -54,4 +54,6 @@ dependencies {
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
     testImplementation 'junit:junit:4.13.2'
+    // Android has org.json built in; tests on a computer need a copy
+    testImplementation 'org.json:json:20240303'
 }

@@ -4,12 +4,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -48,6 +45,7 @@ public class DownloadsActivity extends AppCompatActivity {
     private LinearLayout list;
     private TextView status;
     private View setup;
+    private TextView folder;
     private boolean visible;
     /** Raised whenever an answer still on its way has become worthless. */
     private int generation;
@@ -57,6 +55,8 @@ public class DownloadsActivity extends AppCompatActivity {
         String key, name, state, stats, error;
         int id, progress, passError;
         boolean torbox;
+        /** The download's link and the console's own words, for the fixes. */
+        String url = "", path = "", raw = "", trouble = "";
         long done;
     }
 
@@ -67,11 +67,7 @@ public class DownloadsActivity extends AppCompatActivity {
         String buttons;
         TextView name, state, stats, error;
         LinearProgressIndicator bar;
-        MaterialButton action, remove;
-    }
-
-    private interface Command {
-        void run(Ps4Client client) throws Ps4Client.Ps4Exception;
+        MaterialButton action, remove, folder;
     }
 
     @Override
@@ -85,6 +81,8 @@ public class DownloadsActivity extends AppCompatActivity {
         status = findViewById(R.id.dlStatus);
         setup = findViewById(R.id.dlSetup);
         setup.setOnClickListener(v -> Ps4Ui.showSetup(this, this::restart));
+        folder = findViewById(R.id.dlFolderLine);
+        folder.setOnClickListener(v -> Ps4Ui.showOptions(this));
     }
 
     @Override
@@ -117,6 +115,8 @@ public class DownloadsActivity extends AppCompatActivity {
 
     private void refresh() {
         if (!visible) return;
+        folder.setVisibility(Ps4Ui.isConfigured(this) ? View.VISIBLE : View.GONE);
+        folder.setText(getString(R.string.saving_to_change, "\u2066" + Ps4Ui.folder(this) + "\u2069"));
         if (!Ps4Ui.isConfigured(this)) {
             list.removeAllViews();
             cards.clear();
@@ -129,7 +129,23 @@ public class DownloadsActivity extends AppCompatActivity {
             List<Item> items = null;
             Ps4Client.Ps4Exception failure = null;
             try {
-                items = parse(new JSONObject(client.state()));
+                ErrorText.refresh(this, client);
+                JSONObject state = new JSONObject(client.state());
+                JSONArray extractions = null;
+                try {
+                    extractions = new JSONObject(client.extractions()).optJSONArray("extractions");
+                } catch (Ps4Client.Ps4Exception e) {
+                    // an older PS4DM has no such list
+                }
+                items = parse(state);
+                items.addAll(0, others(state, extractions));
+                if (Ps4Watcher.isBusy(state) && !Ps4WatchService.WATCHER.isPrimed()) {
+                    // work sent from PS4DM's page, or following was stopped: follow it from here on
+                    Ps4WatchService.WATCHER.read(state, extractions);
+                    ui.post(() -> {
+                        if (visible) Ps4WatchService.start(getApplicationContext());
+                    });
+                }
             } catch (Ps4Client.Ps4Exception e) {
                 failure = e;
             } catch (JSONException e) {
@@ -184,6 +200,31 @@ public class DownloadsActivity extends AppCompatActivity {
         return out;
     }
 
+    /** Extraction and installation trouble, which PS4DM keeps apart from the downloads. */
+    private List<Item> others(JSONObject state, JSONArray extractions) {
+        List<Item> out = new ArrayList<>();
+        for (Ps4Watcher.Event e : Ps4Watcher.troubles(state, extractions)) {
+            String kind;
+            switch (e.kind) {
+                case EXTRACT_FAILED: kind = "ex_failed"; break;
+                case NEED_PASSWORD: kind = "needpw"; break;
+                case INSTALL_FAILED: kind = "install"; break;
+                default: continue;
+            }
+            Item item = new Item();
+            item.key = e.key;
+            item.state = kind;
+            item.id = e.id;
+            item.path = e.path;
+            item.name = e.name;
+            item.trouble = Ps4Alerts.title(this, e);
+            item.stats = "";
+            item.error = Ps4Alerts.reason(this, e);
+            out.add(item);
+        }
+        return out;
+    }
+
     private Item downloadItem(JSONObject d) throws JSONException {
         Item item = new Item();
         item.id = d.getInt("id");
@@ -194,6 +235,8 @@ public class DownloadsActivity extends AppCompatActivity {
         if (item.name.isEmpty()) item.name = Uri.parse(d.optString("url")).getLastPathSegment();
         if (item.name == null || item.name.isEmpty()) item.name = d.optString("host");
         item.passError = d.optInt("pass_error");
+        item.url = d.optString("url");
+        item.raw = d.optString("error");
         item.done = d.optLong("done");
         long size = d.optLong("size");
         boolean done = item.state.equals("done");
@@ -219,7 +262,7 @@ public class DownloadsActivity extends AppCompatActivity {
             } else if (d.optBoolean("page_error")) {
                 item.error = getString(R.string.dl_page_error);
             } else {
-                item.error = d.optString("error");
+                item.error = ErrorText.of(this, item.raw);
             }
         }
         return item;
@@ -241,7 +284,8 @@ public class DownloadsActivity extends AppCompatActivity {
             item.stats = percent(item.progress) + (size > 0 ? "  •  " + bytes(size) : "")
                     + (speed > 0 ? "\n" + getString(R.string.dl_speed, bytes(speed)) : "");
         }
-        item.error = item.state.equals("tb_choose") ? getString(R.string.dl_tb_choose_hint) : j.optString("error");
+        item.error = item.state.equals("tb_choose") ? getString(R.string.dl_tb_choose_hint)
+                : ErrorText.of(this, j.optString("error"));
         return item;
     }
 
@@ -283,17 +327,19 @@ public class DownloadsActivity extends AppCompatActivity {
         card.bar = card.view.findViewById(R.id.dlBar);
         card.action = card.view.findViewById(R.id.dlAction);
         card.remove = card.view.findViewById(R.id.dlRemove);
+        card.folder = card.view.findViewById(R.id.dlFolder);
         return card;
     }
 
     private void fill(Card card, Item item) {
         card.item = item;
         card.name.setText(item.name);
-        card.state.setText(stateText(item.state));
-        boolean bad = item.state.equals("failed") || item.state.equals("tb_failed");
+        card.state.setText(item.trouble.isEmpty() ? stateText(item.state) : item.trouble);
+        boolean other = !item.trouble.isEmpty();
+        boolean bad = other || item.state.equals("failed") || item.state.equals("tb_failed");
         card.state.setTextColor(MaterialColors.getColor(card.state, bad
                 ? androidx.appcompat.R.attr.colorError : androidx.appcompat.R.attr.colorPrimary));
-        card.bar.setVisibility(item.torbox && !item.state.equals("tb_waiting") ? View.GONE : View.VISIBLE);
+        card.bar.setVisibility(other || item.torbox && !item.state.equals("tb_waiting") ? View.GONE : View.VISIBLE);
         card.bar.setProgressCompat(item.progress, false);
         card.stats.setText(item.stats);
         card.stats.setVisibility(item.stats.isEmpty() ? View.GONE : View.VISIBLE);
@@ -301,13 +347,17 @@ public class DownloadsActivity extends AppCompatActivity {
         card.error.setText(item.error);
         card.error.setVisibility(error ? View.VISIBLE : View.GONE);
 
-        String wanted = item.state + item.passError;
+        boolean moveable = item.state.equals("failed") && item.passError == 0 && Ps4Errors.isFolderProblem(item.raw);
+        String wanted = item.state + item.passError + moveable;
         if (wanted.equals(card.buttons)) return;
         card.buttons = wanted;
         card.action.setEnabled(true);
         card.remove.setEnabled(true);
+        card.remove.setVisibility(item.state.equals("needpw") ? View.GONE : View.VISIBLE);
         card.remove.setText(item.torbox ? R.string.dl_tb_remove
-                : item.state.equals("done") ? R.string.dl_dismiss : R.string.dl_cancel);
+                : other || item.state.equals("done") ? R.string.dl_dismiss : R.string.dl_cancel);
+        card.folder.setVisibility(moveable ? View.VISIBLE : View.GONE);
+        card.folder.setOnClickListener(v -> Ps4Ui.resend(this, card.item.url, card.item.id));
         card.remove.setOnClickListener(v -> confirmRemove(card));
         int label = 0;
         if (!item.torbox) {
@@ -324,11 +374,19 @@ public class DownloadsActivity extends AppCompatActivity {
                 case "failed":
                     if (item.passError != 0) {
                         label = R.string.dl_password;
-                        card.action.setOnClickListener(v -> askPassword(card));
+                        card.action.setOnClickListener(v -> Ps4Alerts.askPassword(this,
+                                password -> control(card, "retry", password)));
                     } else {
                         label = R.string.dl_retry;
                         card.action.setOnClickListener(v -> control(card, "retry", null));
                     }
+                    break;
+                case "needpw":
+                    label = R.string.dl_password;
+                    card.action.setOnClickListener(v -> Ps4Alerts.askPassword(this, password -> {
+                        String path = card.item.path;
+                        run(card, client -> client.extract(path, password));
+                    }));
                     break;
                 default:
                     break;
@@ -355,13 +413,19 @@ public class DownloadsActivity extends AppCompatActivity {
 
     private void control(Card card, String action, String password) {
         int id = card.item.id;
+        if (action.equals("retry")) Ps4WatchService.WATCHER.forget(card.item.key);
         run(card, client -> client.control(id, action, password));
+        if (!action.equals("pause")) Ps4WatchService.start(getApplicationContext());
     }
 
     private void confirmRemove(Card card) {
         Item item = card.item;
         int id = item.id;
-        if (item.torbox) {
+        if (item.state.equals("ex_failed")) {
+            run(card, client -> client.removeExtraction(id));
+        } else if (item.state.equals("install")) {
+            run(card, Ps4Client::clearInstall);
+        } else if (item.torbox) {
             run(card, client -> client.removeTorBox(id));
         } else if (item.state.equals("done")) {
             run(card, client -> client.remove(id));
@@ -375,27 +439,8 @@ public class DownloadsActivity extends AppCompatActivity {
         }
     }
 
-    private void askPassword(Card card) {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setHint(R.string.dl_password);
-        FrameLayout box = new FrameLayout(this);
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad / 3, pad, 0);
-        box.addView(input);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dl_password)
-                .setView(box)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.dl_retry, (d, w) -> {
-                    String password = input.getText().toString();
-                    if (!password.isEmpty()) control(card, "retry", password);
-                })
-                .show();
-    }
-
     /** Sends a command, then reads the list again at once to show what came of it. */
-    private void run(Card card, Command command) {
+    private void run(Card card, Ps4Ui.Command command) {
         card.action.setEnabled(false);
         card.remove.setEnabled(false);
         Ps4Client client = Ps4Ui.client(this);
