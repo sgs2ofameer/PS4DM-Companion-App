@@ -33,6 +33,7 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 1
 adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; sleep 20
+adb root >/dev/null 2>&1; sleep 5; adb wait-for-device
 adb logcat -G 16M; adb logcat -c
 fail=0
 dump() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | tr '>' '\n' > /tmp/ui.txt; }
@@ -95,6 +96,7 @@ back
 # ---- send from the bar
 capture Third-Game.zip
 tap "$(id captureSend)" 4
+tap 'text="/tmp/h.*GB"'
 shot 04-send-options
 tap 'text="Send to PS4"' 3
 if [ "$(has permission_allow_button)" = yes ]; then tap 'permission_allow_button"' 4; fi

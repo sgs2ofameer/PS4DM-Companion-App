@@ -236,6 +236,10 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         linksBadge = findViewById(R.id.linksBadge);
         captureBar = findViewById(R.id.captureBar);
         captureName = findViewById(R.id.captureName);
+        // from Android 13 the system shows its "copied" preview at the bottom: stay above it
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ((ViewGroup.MarginLayoutParams) captureBar.getLayoutParams()).bottomMargin = dp(112);
+        }
         DragSort.attach(tabGrid, new DragSort.Listener() {
             @Override
             public void reordered(List<Object> order) {
