@@ -82,6 +82,10 @@ class UpdateManager {
 
     /** manual = user tapped "Check for updates": show results and errors. */
     void check(boolean manual) {
+        if (act.getPackageName().endsWith(".beta")) {   // a test build, installed beside the app
+            if (manual) snack(act.getString(R.string.beta_no_updates));
+            return;
+        }
         if (busy) return;
         busy = true;
         if (manual) snack(act.getString(R.string.checking_updates));

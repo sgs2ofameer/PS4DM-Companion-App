@@ -58,6 +58,42 @@ final class UrlUtils {
         return ps4 ? "http://" + rest : url;
     }
 
+    /**
+     * Whether two addresses are the same page: http or https, "www.", a trailing slash and a
+     * "#section" make no difference; the path and the query do.
+     */
+    static boolean samePage(String a, String b) {
+        String k = pageKey(a);
+        return !k.isEmpty() && k.equals(pageKey(b));
+    }
+
+    static String pageKey(String url) {
+        if (url == null) return "";
+        String s = url.trim();
+        int scheme = s.indexOf("://");
+        if (scheme >= 0) s = s.substring(scheme + 3);
+        String fragment = "";
+        int hash = s.indexOf('#');
+        if (hash >= 0) {
+            fragment = s.substring(hash);
+            s = s.substring(0, hash);
+            // "#/..." and "#!..." are pages of their own in single-page sites
+            if (!(fragment.startsWith("#/") || fragment.startsWith("#!"))) fragment = "";
+        }
+        String query = "";
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            query = s.substring(q);
+            s = s.substring(0, q);
+        }
+        int slash = s.indexOf('/');
+        String host = lower(slash >= 0 ? s.substring(0, slash) : s);
+        String path = slash >= 0 ? s.substring(slash) : "";
+        if (host.startsWith("www.")) host = host.substring(4);
+        while (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+        return host.isEmpty() ? "" : host + path + query + fragment;
+    }
+
     static String extractUrl(String text) {
         if (text == null) return null;
         Matcher m = URL_IN_TEXT.matcher(text);

@@ -440,4 +440,7 @@
     <string name="tb_bad_file">تعذّر على TorBox قراءة هذا الملف.</string>
     <string name="tb_duplicate">هذا موجود مسبقًا في حسابك على TorBox.</string>
     <string name="tb_server">مشكلة من جهة TorBox. حاول لاحقًا.</string>
+    <string name="capture_send">إرسال</string>
+    <string name="capture_close">إغلاق</string>
+    <string name="beta_no_updates">النسخة التجريبية لا تُحدِّث نفسها</string>
 </resources>

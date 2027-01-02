@@ -54,6 +54,10 @@ jobs:
             last=$(printf '%s\n' "$tags" | sed -nE "s#.*refs/tags/v${major}\.([0-9]+)\$#\1#p" | sort -n | tail -1)
             v="$major.$(( ${last:--1} + 1 ))"; rel=true
           fi
+          # a branch builds the test version, which installs beside the released app
+          beta=false
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then beta=true; v="$v-beta"; fi
+          echo "beta=$beta" >> "$GITHUB_OUTPUT"
           # "[no release]" in the commit message: build and test only
           case "$COMMIT_MSG" in *"[no release]"*) rel=false ;; esac
           if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then rel=false; fi
@@ -90,7 +94,8 @@ jobs:
           set -o pipefail
           if [ -n "$KEYSTORE_FILE" ]; then task=assembleRelease; out=release/app-release.apk
           else task=assembleDebug; out=debug/app-debug.apk; fi
-          gradle $task --no-daemon \
+          beta=""; if [ "${{ steps.ver.outputs.beta }}" = "true" ]; then beta=-Pbeta; fi
+          gradle $task $beta --no-daemon \
             -PappVersionName="${{ steps.ver.outputs.name }}" \
             -PappVersionCode="${{ github.run_number }}" 2>&1 | tee build.log || {
             grep -A3 -E "error:|What went wrong" build.log | grep -vE "^> Task|^--$|^\s*$" | head -10 | while IFS= read -r line; do
@@ -148,6 +153,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Build PS4DM server
+        run: git clone -q https://github.com/kelvinries/PS4-Download-Manager.git psdm && cd psdm && git checkout -q 414c854 && make -s build/host/ps4dm_host
+
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -159,7 +167,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/smoke-test.sh
+          script: bash .github/scripts/e2e.sh
 
       - name: Publish screenshots
         if: always()

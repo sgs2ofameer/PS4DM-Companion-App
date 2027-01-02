@@ -2,8 +2,10 @@
 # Smoke test on an Android emulator: open the main screens in English and Arabic,
 # take screenshots and fail if the app crashes. Screenshots go to ./shots
 set -u
-PKG=io.github.sgs2ofameer.ps4companion
+NS=io.github.sgs2ofameer.ps4companion
 APK=$(ls PS4DMCompanion-v*.apk | head -1)
+# a test build (…-beta.apk) has its own package name
+case "$APK" in *-beta.apk) PKG=$NS.beta ;; *) PKG=$NS ;; esac
 mkdir -p shots
 calm() {  # close "System UI isn't responding" and similar system dialogs from the slow emulator
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
@@ -47,30 +49,30 @@ tap_end() {  # tap <x-from-end> <y>: mirrors the x position for right-to-left la
 run_screens() {  # run_screens <lang>
   local L=$1
   adb shell am force-stop $PKG
-  start -n $PKG/.MainActivity; sleep 5
+  start -n $PKG/$NS.MainActivity; sleep 5
   back; sleep 2   # the PS4 setup window, shown on every opening until the console is linked
-  start -n $PKG/.MainActivity; sleep 3
+  start -n $PKG/$NS.MainActivity; sleep 3
   tap_end 1020 200;                               shot "$L-01-home" 3   # Home button
-  start -a android.intent.action.VIEW -d "https://example.com/" -n $PKG/.MainActivity; shot "$L-02-page" 8
+  start -a android.intent.action.VIEW -d "https://example.com/" -n $PKG/$NS.MainActivity; shot "$L-02-page" 8
   tap_end 50 200;                                 shot "$L-03-menu" 2; back
   tap_end 165 200;                                shot "$L-03b-tabs" 3; back
-  start -n $PKG/.SettingsActivity;                shot "$L-04-settings"
+  start -n $PKG/$NS.SettingsActivity;                shot "$L-04-settings"
   adb shell input swipe 500 1800 500 400 300;     shot "$L-05-settings-bottom" 2
-  start -n $PKG/.SettingsActivity; sleep 3; adb shell input swipe 500 500 500 1900 200; sleep 2
+  start -n $PKG/$NS.SettingsActivity; sleep 3; adb shell input swipe 500 500 500 1900 200; sleep 2
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   local T; [ $L = ar ] && T="الاتصال بـ PS4" || T="PS4 connection"
   local XY; XY=$(adb exec-out cat /sdcard/ui.xml | tr '>' '\n' | grep -F "text=\"$T\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
   if [ -n "$XY" ]; then set -- $XY; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); shot "$L-04b-ps4-dialog" 3; back; back; else echo "::warning::PS4 row not found"; fi
-  start -n $PKG/.AdblockActivity;                 shot "$L-06-adblock"
-  start -n $PKG/.HistoryActivity;                 shot "$L-07-history"
-  start -n $PKG/.PasswordsActivity;               shot "$L-08-passwords"
-  start -n $PKG/.AboutActivity;                   shot "$L-09-about"
-  start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Check https://example.com/a and https://example.org/b'" -n $PKG/.MainActivity; shot "$L-13-share-multi" 4; back
-  start -a android.intent.action.VIEW -d "https://no-such-host-for-test.invalid/" -n $PKG/.MainActivity; shot "$L-11-error-page" 8
+  start -n $PKG/$NS.AdblockActivity;                 shot "$L-06-adblock"
+  start -n $PKG/$NS.HistoryActivity;                 shot "$L-07-history"
+  start -n $PKG/$NS.PasswordsActivity;               shot "$L-08-passwords"
+  start -n $PKG/$NS.AboutActivity;                   shot "$L-09-about"
+  start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Check https://example.com/a and https://example.org/b'" -n $PKG/$NS.MainActivity; shot "$L-13-share-multi" 4; back
+  start -a android.intent.action.VIEW -d "https://no-such-host-for-test.invalid/" -n $PKG/$NS.MainActivity; shot "$L-11-error-page" 8
 }
 
 log "First launch"
-start -n $PKG/.MainActivity
+start -n $PKG/$NS.MainActivity
 shot "en-00-first-launch" 10   # the PS4 setup window, offered until linked
 back
 end

@@ -1,5 +1,10 @@
 package io.github.sgs2ofameer.ps4companion;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.Keyframe;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipDescription;
@@ -19,6 +24,7 @@ import android.os.Message;
 import android.os.Parcel;
 import android.text.format.Formatter;
 import android.view.Menu;
+import android.util.Property;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -63,7 +69,6 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -156,10 +161,15 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
     private NestedScrollView homeView;
     private GridLayout favGrid;
     private TextView favEmpty, tabCount, switcherTitle;
-    private MaterialButton btnHome, btnStar, btnPaste, btnFavs, btnNewTab;
+    private MaterialButton btnHome, btnStar, btnPaste, btnFavs;
     private View btnTabs, tabSwitcher;
     private GridLayout tabGrid;
-    private ExtendedFloatingActionButton fab;
+    private View btnLinks, captureBar;
+    private ImageView linksPlane;
+    private TextView linksBadge, captureName;
+    private LinkItem captured;
+    private ObjectAnimator planeAnim;
+    private final Runnable hideCapture = this::hideCaptureBar;
 
     private BottomSheetDialog sheet;
     private BottomSheetDialog favSheet;
@@ -216,13 +226,16 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         btnStar = findViewById(R.id.btnStar);
         btnFavs = findViewById(R.id.btnFavs);
         btnPaste = findViewById(R.id.btnPaste);
-        btnNewTab = findViewById(R.id.btnNewTab);
         btnTabs = findViewById(R.id.btnTabs);
         tabCount = findViewById(R.id.tabCount);
         tabSwitcher = findViewById(R.id.tabSwitcher);
         tabGrid = findViewById(R.id.tabGrid);
         switcherTitle = findViewById(R.id.switcherTitle);
-        fab = findViewById(R.id.fabLinks);
+        btnLinks = findViewById(R.id.btnLinks);
+        linksPlane = findViewById(R.id.linksPlane);
+        linksBadge = findViewById(R.id.linksBadge);
+        captureBar = findViewById(R.id.captureBar);
+        captureName = findViewById(R.id.captureName);
         DragSort.attach(tabGrid, new DragSort.Listener() {
             @Override
             public void reordered(List<Object> order) {
@@ -273,7 +286,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         TooltipCompat.setTooltipText(btnMenu, getString(R.string.more));
         TooltipCompat.setTooltipText(btnHome, getString(R.string.home));
         TooltipCompat.setTooltipText(btnFavs, getString(R.string.favorites));
-        TooltipCompat.setTooltipText(btnNewTab, getString(R.string.new_tab));
+        TooltipCompat.setTooltipText(btnLinks, getString(R.string.captured_links));
         TooltipCompat.setTooltipText(btnTabs, getString(R.string.switch_tabs));
 
         btnPaste.setOnClickListener(v -> pasteAndOpen());
@@ -285,7 +298,6 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         TooltipCompat.setTooltipText(btnPs4, getString(R.string.ps4_open));
         btnPs4.setOnClickListener(v -> openPs4());
         btnFavs.setOnClickListener(v -> openFavSheet());
-        btnNewTab.setOnClickListener(v -> switchTo(newTab(true)));
         btnTabs.setOnClickListener(v -> openSwitcher());
         btnTabs.setOnLongClickListener(v -> {
             showTabsMenu(v);
@@ -306,7 +318,21 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             });
             pm.show();
         });
-        fab.setOnClickListener(v -> openSheet());
+        btnLinks.setOnClickListener(v -> openSheet());
+        captureName.setOnClickListener(v -> openSheet());
+        findViewById(R.id.captureCopy).setOnClickListener(v -> {
+            if (captured == null) return;
+            copy(captured.url);
+            snack(getString(R.string.copied));
+        });
+        findViewById(R.id.captureSend).setOnClickListener(v -> {
+            LinkItem it = captured;
+            hideCaptureBar();
+            if (it == null) return;
+            recordHistory(it);
+            sendToPs4(Collections.singletonList(it));
+        });
+        findViewById(R.id.captureClose).setOnClickListener(v -> hideCaptureBar());
         urlBox.setOnEditorActionListener((v, actionId, ev) -> {
             if (actionId == EditorInfo.IME_ACTION_GO) {
                 openFromBox();
@@ -661,7 +687,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         updateErrorView();
         updateStar();
         updateTabCount();
-        updateFab();
+        updateBadge();
     }
 
     private void updateUrlIcon() {
@@ -763,12 +789,12 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         captureThumb(cur);
         renderSwitcher();
         tabSwitcher.setVisibility(View.VISIBLE);
-        fab.hide();
+        hideCaptureBar();
     }
 
     private void closeSwitcher() {
         tabSwitcher.setVisibility(View.GONE);
-        updateFab();
+        updateBadge();
     }
 
     private void renderSwitcher() {
@@ -1537,9 +1563,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
                     sendToPs4(Collections.singletonList(it));
                     return;
                 }
-                Snackbar sb = makeSnack(getString(R.string.captured), Snackbar.LENGTH_LONG);
-                sb.setAction(R.string.view, v -> openSheet());
-                sb.show();
+                showCaptureBar(it);
             }
         });
     }
@@ -1580,7 +1604,8 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         it.referer = referer;
         it.time = System.currentTimeMillis();
         renderLinks();
-        updateFab();
+        updateBadge();
+        flyPlane();
         return it;
     }
 
@@ -1605,23 +1630,71 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         }
         if (changed) {
             renderLinks();
-            updateFab();
+            updateBadge();
         }
     }
 
     private void clearLinks() {
         LINKS.clear();
         renderLinks();
-        updateFab();
+        updateBadge();
         snack(getString(R.string.links_cleared));
     }
 
-    private void updateFab() {
+    /** The number on the paper plane in the top bar. */
+    private void updateBadge() {
         int n = LINKS.size();
-        fab.setText(n == 0 ? getString(R.string.links) : getString(R.string.links_count, n));
-        boolean browsing = cur != null && !cur.home;
-        if ((browsing || n > 0) && tabSwitcher.getVisibility() != View.VISIBLE) fab.show();
-        else fab.hide();
+        linksBadge.setText(n > 99 ? "99+" : String.valueOf(n));
+        linksBadge.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+        btnLinks.setContentDescription(n == 0 ? getString(R.string.captured_links)
+                : getString(R.string.links_count, n));
+        if (captured != null && !LINKS.containsKey(captured.url)) hideCaptureBar();
+    }
+
+    /** A new link: the plane takes off three times, then rests. */
+    private void flyPlane() {
+        if (planeAnim != null) planeAnim.cancel();
+        float d = getResources().getDisplayMetrics().density;
+        planeAnim = ObjectAnimator.ofPropertyValuesHolder(linksPlane,
+                flight(View.TRANSLATION_X, 0, 13 * d, -13 * d, 0),
+                flight(View.TRANSLATION_Y, 0, -13 * d, 13 * d, 0),
+                flight(View.ALPHA, 1, 0, 0, 1));
+        planeAnim.setDuration(800);
+        planeAnim.setRepeatCount(2);
+        planeAnim.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator a) {
+                linksPlane.setTranslationX(0);
+                linksPlane.setTranslationY(0);
+                linksPlane.setAlpha(1f);
+            }
+        });
+        planeAnim.start();
+    }
+
+    /** Leaves to the top right, comes back unseen from the bottom left, and lands. */
+    private static PropertyValuesHolder flight(Property<View, Float> p, float rest, float out, float back, float end) {
+        return PropertyValuesHolder.ofKeyframe(p,
+                Keyframe.ofFloat(0f, rest),
+                Keyframe.ofFloat(0.45f, out),
+                Keyframe.ofFloat(0.55f, back),
+                Keyframe.ofFloat(1f, end));
+    }
+
+    /** Offers copy and send for the link just captured, for a few seconds. */
+    private void showCaptureBar(LinkItem it) {
+        if (tabSwitcher.getVisibility() == View.VISIBLE || (sheet != null && sheet.isShowing())) return;
+        captured = it;
+        captureName.setText(it.name);
+        captureBar.setVisibility(View.VISIBLE);
+        ui.removeCallbacks(hideCapture);
+        ui.postDelayed(hideCapture, 7000);
+    }
+
+    private void hideCaptureBar() {
+        ui.removeCallbacks(hideCapture);
+        captured = null;
+        captureBar.setVisibility(View.GONE);
     }
 
     private void openSheet() {
@@ -1637,7 +1710,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             clear.setOnClickListener(x -> {
                 LINKS.clear();
                 renderLinks();
-                updateFab();
+                updateBadge();
             });
             MaterialButton history = v.findViewById(R.id.sheetHistory);
             TooltipCompat.setTooltipText(history, getString(R.string.history));
@@ -1656,6 +1729,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             sheet.getBehavior().setSkipCollapsed(true);
             sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         }
+        hideCaptureBar();
         chipConfirmed.setChecked(settings.confirmedOnly());
         renderLinks();
         sheet.show();
@@ -1730,7 +1804,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             pm.setOnMenuItemClickListener(item -> {
                 LINKS.remove(it.url);
                 renderLinks();
-                updateFab();
+                updateBadge();
                 return true;
             });
             pm.show();
@@ -1830,10 +1904,8 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             prefs.edit().putString("items", arr.toString()).apply();
         }
 
-        Favorite findByHost(String url) {
-            String h = cleanHost(url);
-            if (h.isEmpty()) return null;
-            for (Favorite f : list) if (h.equals(cleanHost(f.url))) return f;
+        Favorite findByPage(String url) {
+            for (Favorite f : list) if (UrlUtils.samePage(f.url, url)) return f;
             return null;
         }
     }
@@ -1936,7 +2008,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
             url.setText(f.url);
         } else if (!cur.home && cur.url != null) {
             name.setText(siteName(cur.url));
-            url.setText(siteRoot(cur.url));
+            url.setText(cur.url);   // the page itself, not only the site
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(f == null ? R.string.add_favorite_title : R.string.edit_favorite_title)
@@ -1981,7 +2053,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
     private void toggleFavorite() {
         String u = cur.url;
         if (u == null) return;
-        Favorite existing = favorites.findByHost(u);
+        Favorite existing = favorites.findByPage(u);
         if (existing != null) {
             removeFavorite(existing);
         } else {
@@ -1991,7 +2063,7 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
 
     private void updateStar() {
         String u = cur != null && !cur.home ? cur.url : null;
-        boolean fav = u != null && favorites.findByHost(u) != null;
+        boolean fav = u != null && favorites.findByPage(u) != null;
         btnStar.setIconResource(fav ? R.drawable.ic_star : R.drawable.ic_star_outline);
         btnStar.setIconTint(ColorStateList.valueOf(MaterialColors.getColor(btnStar,
                 fav ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOnSurfaceVariant)));
@@ -2233,12 +2305,12 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
 
     // ------------------------------------------------------------------ Helpers
 
-    /** Shows the snackbar above an open sheet, otherwise above the floating button. */
+    /** Shows the snackbar above an open sheet, otherwise above the captured-link bar. */
     private Snackbar makeSnack(CharSequence msg, int duration) {
         boolean inSheet = sheet != null && sheet.isShowing() && sheetList != null;
         boolean inFavSheet = favSheet != null && favSheet.isShowing() && favSheetGrid != null;
         Snackbar sb = Snackbar.make(inFavSheet ? favSheetGrid : inSheet ? sheetList : root, msg, duration);
-        if (!inSheet && !inFavSheet && fab.isShown()) sb.setAnchorView(fab);
+        if (!inSheet && !inFavSheet && captureBar.getVisibility() == View.VISIBLE) sb.setAnchorView(captureBar);
         return sb;
     }
 
@@ -2281,12 +2353,6 @@ public class MainActivity extends AppCompatActivity implements AdBlocker.Listene
         } catch (Exception e) {
             return "";
         }
-    }
-
-    static String siteRoot(String url) {
-        Uri u = Uri.parse(url);
-        return (u.getScheme() == null ? "https" : u.getScheme()) + "://" + u.getHost()
-                + (u.getPort() == -1 ? "" : ":" + u.getPort()) + "/";
     }
 
     static String siteName(String url) {

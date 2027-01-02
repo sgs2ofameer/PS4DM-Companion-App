@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 public class UrlUtilsTest {
 
     private static String f(String s) {
@@ -32,5 +35,17 @@ public class UrlUtilsTest {
         assertEquals("https://www.google.com/search?q=datanodes", f("datanodes"));
         assertEquals("https://www.google.com/search?q=1.2.3", f("1.2.3"));
         assertEquals("https://duckduckgo.com/?q=a%20b", UrlUtils.toUrlOrSearch("a b", "duckduckgo"));
+    }
+
+    @Test
+    public void favoriteMatchesThePageNotTheSite() {
+        assertTrue(UrlUtils.samePage("https://user.github.io/tool/", "https://user.github.io/tool"));
+        assertTrue(UrlUtils.samePage("http://www.Example.com/a?x=1", "https://example.com/a?x=1#top"));
+        assertFalse(UrlUtils.samePage("https://user.github.io/", "https://user.github.io/tool/"));
+        assertFalse(UrlUtils.samePage("https://example.com/Tool", "https://example.com/tool"));
+        assertFalse(UrlUtils.samePage("https://example.com/a?x=1", "https://example.com/a?x=2"));
+        assertFalse(UrlUtils.samePage("https://example.com/#/one", "https://example.com/#/two"));
+        assertTrue(UrlUtils.samePage("http://192.168.0.175:8130", "192.168.0.175:8130/"));
+        assertFalse(UrlUtils.samePage("", ""));
     }
 }

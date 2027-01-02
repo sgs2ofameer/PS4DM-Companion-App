@@ -15,6 +15,15 @@ android {
         versionName((project.findProperty('appVersionName') ?: '1.0').toString())
     }
 
+    // A test build (-Pbeta, used for branches) installs beside the released app
+    def beta = project.hasProperty('beta')
+    defaultConfig {
+        if (beta) applicationIdSuffix ".beta"
+        manifestPlaceholders = [appLabel: beta ? "PS4DM Beta" : "@string/app_name"]
+    }
+    // its launcher shortcuts point at its own package, and its icon is another colour
+    if (beta) sourceSets.release.res.srcDirs += 'src/beta/res'
+
     // مفتاح التوقيع لا يُحفظ في المستودع أبداً: يأتي من أسرار GitHub عند البناء فقط
     def ksFile = System.getenv('KEYSTORE_FILE')
     def hasSigningKey = ksFile && file(ksFile).exists()

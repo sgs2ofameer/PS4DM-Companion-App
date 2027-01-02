@@ -440,4 +440,7 @@
     <string name="tb_bad_file">O TorBox não conseguiu ler este arquivo.</string>
     <string name="tb_duplicate">Isto já está na sua conta TorBox.</string>
     <string name="tb_server">Um problema do lado do TorBox. Tente mais tarde.</string>
+    <string name="capture_send">Enviar</string>
+    <string name="capture_close">Fechar</string>
+    <string name="beta_no_updates">Esta versão de teste não se atualiza sozinha</string>
 </resources>
